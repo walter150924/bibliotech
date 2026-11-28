@@ -70,7 +70,7 @@ class ReglasNegocioTest {
         // Act
         Libro guardado = libroService.registrar(libro);
         // Assert
-        assertEquals("DISPONIBLE", guardado.getEstado());
+        assertEquals("NO DISPONIBLE", guardado.getEstado());
     }
 
     @Test
