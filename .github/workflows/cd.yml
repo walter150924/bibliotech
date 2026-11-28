@@ -1,0 +1,112 @@
+name: BiblioTech CD
+
+# Al integrar en main: publica las imágenes con su versión y despliega.
+# Manual (Run workflow): despliega una versión ya publicada = rollback.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión ya publicada a desplegar (rollback), por ejemplo 1.0.0'
+        required: true
+
+permissions:
+  contents: write     # crear la etiqueta vX.Y.Z
+  packages: write     # publicar en ghcr.io
+
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar imágenes en GitHub (ghcr.io)
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versión (archivo VERSION) y nombre de las imágenes
+        id: meta
+        run: |
+          echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+          echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Iniciar sesión en ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/bibliotech-backend:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/bibliotech-backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Publicar frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/bibliotech-frontend:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/bibliotech-frontend:latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Etiqueta git v${{ steps.meta.outputs.version }}
+        run: |
+          TAG="v${{ steps.meta.outputs.version }}"
+          if git ls-remote --exit-code --tags origin "$TAG" >/dev/null; then
+            echo "La etiqueta $TAG ya existe"
+          else
+            git tag "$TAG" && git push origin "$TAG"
+          fi
+
+  desplegar:
+    name: Desplegar en Render
+    needs: publicar
+    if: always() && (needs.publicar.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    env:
+      HOOK_BACKEND: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+      HOOK_FRONTEND: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+      URL_PUBLICA: ${{ vars.URL_PUBLICA }}
+    steps:
+      - name: Versión a desplegar
+        id: v
+        run: |
+          V="${{ github.event.inputs.version || needs.publicar.outputs.version }}"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+          echo "Desplegando versión $V"
+
+      - name: Desplegar backend y frontend
+        if: env.HOOK_BACKEND != '' && env.HOOK_FRONTEND != ''
+        run: |
+          IMG="ghcr.io/${{ steps.v.outputs.owner }}"
+          curl -fsS -G "$HOOK_BACKEND"  --data-urlencode "imgURL=$IMG/bibliotech-backend:${{ steps.v.outputs.version }}"
+          curl -fsS -G "$HOOK_FRONTEND" --data-urlencode "imgURL=$IMG/bibliotech-frontend:${{ steps.v.outputs.version }}"
+
+      - name: Prueba de humo en la URL pública (HTTPS)
+        if: env.URL_PUBLICA != ''
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "$URL_PUBLICA/api/libros" > /dev/null; then
+              echo "Sistema en línea: $URL_PUBLICA"; exit 0
+            fi
+            echo "Esperando el despliegue... ($i/30)"; sleep 20
+          done
+          echo "La URL pública no respondió"; exit 1
