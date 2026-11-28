@@ -1,0 +1,5 @@
+:host { display: block; min-height: 100vh; background: #f4f6f9; font-family: Arial, sans-serif; }
+.encabezado { background: #173b67; color: white; padding: 18px 40px; display: flex; align-items: center; gap: 40px; }
+.encabezado h1 { margin: 0; font-size: 28px; }
+nav a { color: #cfe0f5; margin-right: 20px; text-decoration: none; font-weight: bold; }
+nav a.activo { color: white; border-bottom: 2px solid white; }

@@ -1,0 +1,29 @@
+<div class="tarjeta">
+  <h2>Gestión de préstamos</h2>
+  <p class="subtitulo">Registro y devolución de libros</p>
+
+  <div class="campo">
+    <label for="estudianteId">ID Estudiante</label>
+    <input id="estudianteId" data-cy="estudianteId" type="number" [(ngModel)]="estudianteId">
+  </div>
+  <div class="campo">
+    <label for="libroId">ID Libro</label>
+    <input id="libroId" data-cy="libroId" type="number" [(ngModel)]="libroId">
+  </div>
+  <button class="btn-registrar" data-cy="registrar-prestamo" (click)="registrarPrestamo()">Registrar préstamo</button>
+
+  <hr>
+
+  <div class="campo">
+    <label for="prestamoId">ID Préstamo</label>
+    <input id="prestamoId" data-cy="prestamoId" type="number" [(ngModel)]="prestamoId">
+  </div>
+  <button class="btn-validar" data-cy="devolver" (click)="devolverPrestamo()">Devolver libro</button>
+
+  @if (mensaje()) {
+    <div id="resultado" data-cy="resultado" class="resultado"
+         [class.correcto]="correcto()" [class.error]="correcto() === false">
+      {{ mensaje() }}
+    </div>
+  }
+</div>

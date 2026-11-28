@@ -1,0 +1,12 @@
+.tarjeta { max-width: 900px; margin: 30px auto; padding: 30px; background: white; border-radius: 8px; box-shadow: 0 3px 12px rgba(0,0,0,.12); }
+.tarjeta h2 { margin-top: 0; color: #173b67; }
+.formulario { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
+.campo label { display: block; font-weight: bold; margin-bottom: 6px; }
+.campo input { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #ccc; border-radius: 5px; }
+button { padding: 10px 16px; border: 0; border-radius: 5px; color: white; cursor: pointer; background: #218838; }
+.resultado { margin-top: 12px; padding: 10px; border-radius: 5px; }
+.correcto { background: #d4edda; color: #155724; }
+.error { background: #f8d7da; color: #721c24; }
+table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+th, td { padding: 8px; border-bottom: 1px solid #e3e3e3; text-align: left; }
+th { background: #173b67; color: white; }

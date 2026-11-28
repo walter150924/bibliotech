@@ -1,0 +1,48 @@
+<div class="tarjeta">
+  <h2>Catálogo de libros</h2>
+
+  <div class="formulario">
+    <div class="campo">
+      <label for="isbn">ISBN</label>
+      <input id="isbn" data-cy="isbn" [(ngModel)]="nuevo.isbn">
+    </div>
+    <div class="campo">
+      <label for="titulo">Título</label>
+      <input id="titulo" data-cy="titulo" [(ngModel)]="nuevo.titulo">
+    </div>
+    <div class="campo">
+      <label for="autor">Autor</label>
+      <input id="autor" data-cy="autor" [(ngModel)]="nuevo.autor">
+    </div>
+    <div class="campo">
+      <label for="ejemplares">Ejemplares</label>
+      <input id="ejemplares" data-cy="ejemplares" type="number" [(ngModel)]="nuevo.ejemplaresDisponibles">
+    </div>
+    <button class="btn-registrar" data-cy="registrar" (click)="registrar()">Registrar libro</button>
+  </div>
+
+  @for (error of errores(); track error) {
+    <div class="resultado error" data-cy="error">{{ error }}</div>
+  }
+  @if (mensaje()) {
+    <div class="resultado correcto" data-cy="mensaje">{{ mensaje() }}</div>
+  }
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>ISBN</th><th>Título</th><th>Autor</th><th>Ejemplares</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      @for (libro of libros(); track libro.id) {
+        <tr data-cy="fila-libro">
+          <td>{{ libro.id }}</td>
+          <td>{{ libro.isbn }}</td>
+          <td>{{ libro.titulo }}</td>
+          <td>{{ libro.autor }}</td>
+          <td data-cy="celda-ejemplares">{{ libro.ejemplaresDisponibles }}</td>
+          <td>{{ libro.estado }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
