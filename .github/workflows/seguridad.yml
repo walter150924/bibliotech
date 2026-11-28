@@ -1,0 +1,38 @@
+name: Escaneo de dependencias
+
+# Escanea las dependencias del backend (pom.xml) con Trivy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, develop]
+    paths: ['backend/pom.xml']
+
+permissions:
+  contents: read
+
+jobs:
+  escaneo:
+    name: Trivy - dependencias del backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Escanear backend
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: backend
+          scanners: vuln
+          severity: CRITICAL,HIGH,MEDIUM
+          format: table
+          output: reporte-dependencias.txt
+          exit-code: '0'
+
+      - name: Mostrar reporte
+        run: cat reporte-dependencias.txt
+
+      - name: Guardar reporte
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-dependencias
+          path: reporte-dependencias.txt
