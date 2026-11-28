@@ -6,7 +6,7 @@ import { Libro, LibroService } from './libro';
 describe('LibroService', () => {
   let service: LibroService;
   let httpMock: HttpTestingController;
-  const url = 'http://localhost:8080/api/libros';
+  const url = '/api/libros';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
