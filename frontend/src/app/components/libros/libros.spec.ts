@@ -7,7 +7,7 @@ describe('Libros (pantalla /libros)', () => {
   let fixture: ComponentFixture<Libros>;
   let component: Libros;
   let httpMock: HttpTestingController;
-  const url = 'http://localhost:8080/api/libros';
+  const url = '/api/libros';
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

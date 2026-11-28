@@ -9,7 +9,7 @@ export interface PrestamoRespuesta {
 
 @Injectable({ providedIn: 'root' })
 export class Prestamo {
-  private apiUrl = 'http://localhost:8080/api/prestamos';
+  private apiUrl = '/api/prestamos';
 
   constructor(private http: HttpClient) {}
 

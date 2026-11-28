@@ -14,7 +14,7 @@ describe('Prestamos (pantalla /prestamos)', () => {
 
     component.libroId = 3;
     component.registrarPrestamo();
-    httpMock.expectOne(r => r.url === 'http://localhost:8080/api/prestamos')
+    httpMock.expectOne(r => r.url === '/api/prestamos')
       .flush({ mensaje: 'Sin ejemplares' }, { status: 400, statusText: 'Bad Request' });
 
     expect(component.correcto()).toBe(false);
