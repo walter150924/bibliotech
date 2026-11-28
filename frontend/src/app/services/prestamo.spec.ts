@@ -21,7 +21,7 @@ describe('Prestamo (servicio)', () => {
     service.registrarPrestamo(1, 2).subscribe(r => expect(r.estado).toBe('ACTIVO'));
 
     const req = httpMock.expectOne(r =>
-      r.url === 'http://localhost:8080/api/prestamos' &&
+      r.url === '/api/prestamos' &&
       r.params.get('estudianteId') === '1' &&
       r.params.get('libroId') === '2'
     );
@@ -32,7 +32,7 @@ describe('Prestamo (servicio)', () => {
   it('PUT: devuelve un préstamo', () => {
     service.devolverPrestamo(5).subscribe(r => expect(r.estado).toBe('DEVUELTO'));
 
-    const req = httpMock.expectOne('http://localhost:8080/api/prestamos/5/devolucion');
+    const req = httpMock.expectOne('/api/prestamos/5/devolucion');
     expect(req.request.method).toBe('PUT');
     req.flush({ id: 5, estado: 'DEVUELTO' });
   });

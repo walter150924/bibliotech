@@ -9,7 +9,7 @@ import upeu.bibliotech_v2.service.EstudianteService;
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/estudiantes")
-public class    EstudianteController {
+public class EstudianteController {
 
     private final EstudianteService estudianteService;
 

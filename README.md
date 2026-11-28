@@ -1,24 +1,40 @@
 # BiblioTech v2
 
-## Entorno
-Java 21 · Maven · Node.js 22/24 · Angular CLI 22 · Docker Desktop · Newman
+Backend Spring Boot 4 (Java 21) · Frontend Angular 22 · PostgreSQL 17 · Docker · GitHub Actions · Render
 
-## Levantar la aplicación
+## Levantar todo con Docker
 ```bash
-docker compose up -d db                      # PostgreSQL 17 en el puerto 5432
-cd backend  && mvn spring-boot:run           # http://localhost:8080
-cd frontend && npm install && npm start      # http://localhost:4200
+cp .env.example .env            # y cambia POSTGRES_PASSWORD
+docker compose up -d --build
+docker compose ps               # db, backend y frontend en "running"
 ```
-Si ya habías levantado la base antes, recréala para cargar las tablas nuevas:
-`docker compose down -v && docker compose up -d db`
+Frontend: http://localhost:4200 · API: http://localhost:8080/api/libros
+
+## Desarrollo local (sin Docker para backend/frontend)
+```bash
+docker compose up -d db
+cd backend  && ./mvnw spring-boot:run     # perfil dev, lee ../.env
+cd frontend && npm install && npm start   # proxy /api -> :8080
+```
+
+## Pipeline
+| Workflow | Cuándo | Qué hace |
+| --- | --- | --- |
+| `ci.yml` | push y PR | `mvn verify` + JaCoCo, SonarCloud, lint, `ng test`, build, imágenes Docker |
+| `cd.yml` | merge a `main` / manual | Publica imágenes `X.Y.Z` en ghcr.io, crea tag `vX.Y.Z` y despliega en Render |
+| `seguridad.yml` | cambios en `pom.xml` / manual | Escaneo de dependencias con Trivy |
+
+Versión actual: ver `VERSION`. Ramas y revisión: `docs/politica-ramas.md`. Entrega y rollback: `docs/estrategia-entrega.md`. Rendimiento: `performance/README.md`.
+
+## Perfiles de Spring
+- `dev`: PostgreSQL local, variables desde `.env`.
+- `prod`: `DB_URL`, `DB_USER`, `DB_PASSWORD` por variables de entorno (Render). Sin secretos en el repositorio.
 
 ## Comandos de revisión
-| Comando | Dónde | Qué comprueba |
-| --- | --- | --- |
-| `mvn test` | backend | 18 pruebas unitarias, camino básico y Mockito |
-| `mvn verify` | backend | 7 pruebas de controlador e integración + JaCoCo ≥ 80 % |
-| `ng test --watch=false --code-coverage` | frontend | 9 pruebas Angular |
-| `npx cypress run` | frontend (app levantada) | 3 flujos E2E |
-| `newman run postman/coleccion.json` | raíz (backend levantado) | 8 requests de la API |
-
-Reporte JaCoCo: `backend/target/site/jacoco/index.html`
+| Comando | Qué comprueba |
+| --- | --- |
+| `git log --graph --oneline --all` | Flujo de ramas |
+| Pestaña **Actions** | Historial del pipeline |
+| `docker compose up -d --build` y `docker compose ps` | Los 3 contenedores activos |
+| `docker pull ghcr.io/walter150924/bibliotech-backend:1.0.0` | Imagen publicada con versión |
+| URL pública | Sistema con HTTPS |

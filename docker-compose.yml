@@ -1,13 +1,14 @@
+# Levanta todo: docker compose up -d --build
+# Variables en .env (copia .env.example)
 services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-bibliotech_db}
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-123456}
-
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "15432:5432"
+      - "${DB_PORT:-15432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -18,11 +19,13 @@ services:
       retries: 10
 
   backend:
-    image: bibliotech-backend:v1
+    build: ./backend
+    image: bibliotech-backend:local
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-bibliotech_db}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-123456}
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "8080:8080"
     depends_on:
@@ -30,7 +33,10 @@ services:
         condition: service_healthy
 
   frontend:
-    image: bibliotech-frontend:v1
+    build: ./frontend
+    image: bibliotech-frontend:local
+    environment:
+      BACKEND_URL: http://backend:8080
     ports:
       - "4200:80"
     depends_on:
