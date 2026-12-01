@@ -67,4 +67,13 @@ class PrestamoVencidoTest {
         verify(prestRepo, never()).save(any());
         verify(libroRepo, never()).save(any());
     }
+
+    @Test
+    void fechaVencimiento_getterYSetter() {
+        Prestamo p = new Prestamo();
+        LocalDate f = LocalDate.now().plusDays(7);
+        p.setFechaVencimiento(f);
+        assertEquals(f, p.getFechaVencimiento());
+        assertEquals(7, Prestamo.DIAS_PRESTAMO);
+    }
 }
