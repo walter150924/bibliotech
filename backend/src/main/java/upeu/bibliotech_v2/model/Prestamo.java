@@ -22,6 +22,9 @@ public class Prestamo {
 
     private LocalDate fechaPrestamo;
 
+    // Fecha límite de devolución (7 días después del préstamo)
+    private LocalDate fechaVencimiento;
+
     private String estado;
 
     public Prestamo() {
@@ -32,7 +35,18 @@ public class Prestamo {
         this.estudiante = estudiante;
         this.libro = libro;
         this.fechaPrestamo = fechaPrestamo;
+        this.fechaVencimiento = fechaPrestamo.plusDays(Prestamo.DIAS_PRESTAMO);
         this.estado = estado;
+    }
+
+    public static final int DIAS_PRESTAMO = 7;
+
+    public LocalDate getFechaVencimiento() {
+        return fechaVencimiento;
+    }
+
+    public void setFechaVencimiento(LocalDate fechaVencimiento) {
+        this.fechaVencimiento = fechaVencimiento;
     }
 
     public Long getId() {

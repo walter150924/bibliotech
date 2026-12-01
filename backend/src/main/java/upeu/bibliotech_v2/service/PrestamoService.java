@@ -38,6 +38,9 @@ public class PrestamoService {
         Estudiante e = estRepo.findById(estId).orElseThrow();    // N4
         if (!"ACTIVO".equals(e.getEstado()))                     // D3
             throw new Regla("Estudiante no ACTIVO");               // N5
+        if (prestRepo.existsByEstudianteIdAndEstadoAndFechaVencimientoBefore(
+                estId, "ACTIVO", LocalDate.now()))                 // D5: préstamos vencidos
+            throw new Regla("Tiene préstamos vencidos");
         if (prestRepo.countByEstudianteIdAndEstado(estId, "ACTIVO") >= 3) // D4
             throw new Regla("Máximo 3 préstamos");                 // N6
         l.setEjemplaresDisponibles(l.getEjemplaresDisponibles() - 1); // N7
