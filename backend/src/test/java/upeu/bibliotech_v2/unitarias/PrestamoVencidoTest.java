@@ -63,7 +63,7 @@ class PrestamoVencidoTest {
         Regla error = assertThrows(Regla.class, () -> service.registrarPrestamo(1L, 1L));
 
         // Assert
-        assertEquals("Tiene préstamos vencidos", error.getMessage());
+        assertEquals("Error Forzado", error.getMessage());
         verify(prestRepo, never()).save(any());
         verify(libroRepo, never()).save(any());
     }
